@@ -55,10 +55,12 @@ npm run build && npm test && npm run test:rules && (cd functions && npm run lint
 
 ## Deployment
 
-`.github/workflows/deploy.yml` deploys `hosting,functions,storage,firestore` on
-every push to `main`, so **merging a PR is currently a production release** for
-SAHS. That workflow is moving to SAHS's private deploy repo; after that, upstream
-gets a PR-check workflow and versioned releases.
+This repo deploys nothing. `.github/workflows/ci.yml` builds and runs the unit and
+rules tests on every PR and push, with no credentials. Each museum deploys from
+its own repo, which pins a commit of this one and supplies its own `SITE_*` files,
+`.firebaserc` and `functions/.env.<project id>` (SAHS's is the private
+`sahs-archive-deploy`). Merging here releases nothing until a deployment moves its
+pin.
 
 A deployment's identity is four build inputs: `SITE_HEAD_FILE` (its static
 `<head>`, icons included), `SITE_PUBLIC_DIR` (its own static files, such as icons,
@@ -165,7 +167,7 @@ production.
 
 Both take `SUPPORT_ADMINS` (comma-separated), **empty by default**: a demo or trial
 must not quietly make anyone its admins. A deployment's own demo notes say whom to
-list (SAHS's: `deploy/DEMO-NOTES.md`).
+list; SAHS keeps its own in its deploy repo.
 
 Both write `deployment_config/bootstrap` and `deployment_config/support` on start.
 Compose binds every port to `127.0.0.1` on purpose: emulator sign-in is fake, so

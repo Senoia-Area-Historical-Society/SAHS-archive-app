@@ -13,7 +13,7 @@ import {
  * removed, so a different image became featured.
  */
 
-const BLOB = 'blob:https://archives.senoiahistory.com/0b1c';
+const BLOB = 'blob:https://archive.example.org/0b1c';
 const A = 'https://storage.googleapis.com/bucket/archive_media/a.jpg';
 const B = 'https://storage.googleapis.com/bucket/archive_media/b.jpg';
 

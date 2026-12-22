@@ -31,14 +31,14 @@ let testEnv: RulesTestEnvironment;
 const stranger = () => testEnv.authenticatedContext('stranger', { email: 'stranger@example.com' });
 /** An active member, the identity that shares research folders. */
 const member = () => testEnv.authenticatedContext('member', { email: 'member@example.com' });
-/** A curator granted by role claim, with no SAHS email address. */
+/** A curator granted by role claim, with no staff-domain email address. */
 const curator = () => testEnv.authenticatedContext('curator', { email: 'curator@example.com', role: 'curator' });
 /**
  * A Workspace account holding a role: a user_roles document, and the claim
  * userRoles.js mirrors onto the token. This is what staff access looks like now
  * that the bare-domain grant is gone — the address alone no longer admits anyone.
  */
-const staff = () => testEnv.authenticatedContext('staff', { email: 'staff@senoiahistory.com', role: 'admin' });
+const staff = () => testEnv.authenticatedContext('staff', { email: 'staff@ourmuseum.example', role: 'admin' });
 
 /**
  * Someone whose role was just removed: their user_roles document is gone, but the
@@ -50,13 +50,13 @@ const formerStaff = () => testEnv.authenticatedContext('former', { email: 'forme
 const spouse = () => testEnv.authenticatedContext('spouse', { email: 'spouse@example.com' });
 
 /** A Workspace address with no role and no claim — admitted until this change. */
-const domainOnly = () => testEnv.authenticatedContext('domainonly', { email: 'newvolunteer@senoiahistory.com' });
+const domainOnly = () => testEnv.authenticatedContext('domainonly', { email: 'newvolunteer@ourmuseum.example' });
 
 /**
  * A support admin: on the deployment_config/support list, with no role document
- * and no claim. jeremywarren@ is exactly this in production.
+ * and no claim, which is how a developer helping a museum is admitted.
  */
-const supportAdmin = () => testEnv.authenticatedContext('perm', { email: 'jeremywarren@senoiahistory.com' });
+const supportAdmin = () => testEnv.authenticatedContext('perm', { email: 'support-a@archive-devs.example' });
 
 /** A museum's own admin, granted in Admin Settings, before their claim lands. */
 const museumAdmin = () => testEnv.authenticatedContext('museumadmin', { email: 'admin@examplemuseum.org' });
@@ -90,11 +90,11 @@ beforeEach(async () => {
             status: 'active', expiresAt: 'Never', name: 'Another Member',
         });
         await setDoc(doc(db, 'user_roles', 'curator@example.com'), { role: 'curator' });
-        await setDoc(doc(db, 'user_roles', 'staff@senoiahistory.com'), { role: 'admin' });
+        await setDoc(doc(db, 'user_roles', 'staff@ourmuseum.example'), { role: 'admin' });
         await setDoc(doc(db, 'user_roles', 'admin@examplemuseum.org'), { role: 'admin' });
         // Mirrors production: the two addresses that used to be hardcoded.
         await setDoc(doc(db, 'deployment_config', 'support'), {
-            emails: ['catnolan@senoiahistory.com', 'jeremywarren@senoiahistory.com'],
+            emails: ['support-b@archive-devs.example', 'support-a@archive-devs.example'],
         });
     });
 });
@@ -229,7 +229,7 @@ describe('user_roles bootstrap — self-granting admin during first-run setup', 
     it('no longer lets a SAHS address bootstrap on the domain alone', async () => {
         await clearSetup();
         const db = domainOnly().firestore();
-        await assertFails(setDoc(doc(db, 'user_roles', 'newvolunteer@senoiahistory.com'), { role: 'admin' }));
+        await assertFails(setDoc(doc(db, 'user_roles', 'newvolunteer@ourmuseum.example'), { role: 'admin' }));
     });
 
     it('lets nobody bootstrap when no setup list has been written', async () => {
@@ -451,7 +451,7 @@ describe('comments follow their item\'s privacy', () => {
 });
 
 /**
- * Audit finding H2. `isStaff()` admitted any @senoiahistory.com address, which
+ * Audit finding H2. `isStaff()` admitted any address on the staff email domain, which
  * meant a new volunteer, an intern, or someone mid-offboarding held
  * curator-equivalent write across the archive the moment they first signed in —
  * no role grant, no audit trail. The sibling sahs-website repo refuses to do this
@@ -491,7 +491,7 @@ describe('H2 — the email domain alone grants nothing', () => {
 
     /**
      * The break-glass path. The support admins hold no user_roles document —
-     * jeremywarren@ has no role claim either — so the list itself must admit them.
+     * nor a role claim — so the list itself must admit them.
      */
     it('still admits a support admin with no role document', async () => {
         const db = supportAdmin().firestore();
@@ -544,7 +544,7 @@ describe('support admins and role management', () => {
     });
 
     it('stops admitting an address once it is removed from the list', async () => {
-        await setSupport(['catnolan@senoiahistory.com']);
+        await setSupport(['support-b@archive-devs.example']);
         const db = supportAdmin().firestore();
         await assertFails(setDoc(doc(db, 'archive_items', 'x'), { title: 'No', is_private: false }));
         await assertFails(setDoc(doc(db, 'user_roles', 'new@example.com'), { role: 'curator' }));
@@ -723,10 +723,10 @@ describe('research_folders — shareable only with members', () => {
         await assertFails(updateDoc(doc(db, 'research_folders', 'f1'), { sharedWith: arrayUnion('lapsed@example.com') }));
     });
 
-    /** The domain grant is gone; a bare @senoiahistory.com address is not a member. */
+    /** The domain grant is gone; a bare @ourmuseum.example address is not a member. */
     it('refuses sharing with a Workspace address that holds no role', async () => {
         const db = member().firestore();
-        await assertFails(updateDoc(doc(db, 'research_folders', 'f1'), { sharedWith: arrayUnion('newvolunteer@senoiahistory.com') }));
+        await assertFails(updateDoc(doc(db, 'research_folders', 'f1'), { sharedWith: arrayUnion('newvolunteer@ourmuseum.example') }));
     });
 
     it('refuses adding two at once, even a non-member alongside a member', async () => {
@@ -818,11 +818,11 @@ describe('comments — the author and role are the writer\'s own', () => {
 
     it('requires an admin — by role document or support list — to post as Admin', async () => {
         await assertSucceeds(setDoc(doc(staff().firestore(), 'archive_items', 'public1', 'comments', 'c1'),
-            comment({ authorEmail: 'staff@senoiahistory.com', role: 'Admin' })));
+            comment({ authorEmail: 'staff@ourmuseum.example', role: 'Admin' })));
         await assertSucceeds(setDoc(doc(museumAdmin().firestore(), 'archive_items', 'public1', 'comments', 'c2'),
             comment({ authorEmail: 'admin@examplemuseum.org', role: 'Admin' })));
         await assertSucceeds(setDoc(doc(supportAdmin().firestore(), 'archive_items', 'public1', 'comments', 'c3'),
-            comment({ authorEmail: 'jeremywarren@senoiahistory.com', role: 'Admin' })));
+            comment({ authorEmail: 'support-a@archive-devs.example', role: 'Admin' })));
         await assertFails(setDoc(doc(museumAdmin().firestore(), 'archive_items', 'public1', 'comments', 'c4'),
             comment({ authorEmail: 'admin@examplemuseum.org', role: 'Curator' })));
     });
