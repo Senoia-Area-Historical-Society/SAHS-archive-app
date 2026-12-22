@@ -1,0 +1,58 @@
+name: CI
+
+# Builds the app and runs the unit and security-rules tests. Uses no credentials
+# and deploys nothing: each museum deploys from its own repo, pinned to a commit
+# of this one. The build is the neutral one (no SITE_* variables).
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      # The rules tests run the Firestore emulator, which needs Java.
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Check Firestore database target
+        run: node scripts/check-firestore-database-target.cjs
+
+      - name: Install dependencies
+        run: npm ci
+
+      # VITE_FIREBASE_PROJECT_ID picks the archive database from
+      # functions/.env.<project id>; the other values only need to be present.
+      - name: Build
+        run: npm run build
+        env:
+          VITE_FIREBASE_PROJECT_ID: sahs-archives
+          VITE_FIREBASE_API_KEY: placeholder
+          VITE_FIREBASE_AUTH_DOMAIN: placeholder
+          VITE_FIREBASE_STORAGE_BUCKET: placeholder
+          VITE_FIREBASE_APP_ID: placeholder
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Security rules tests
+        run: npm run test:rules
+
+      - name: Functions lint
+        working-directory: functions
+        run: npm ci && npm run lint

@@ -1,6 +1,6 @@
 # Digital Archive
 
-[![Deploy to Firebase Hosting](https://github.com/Senoia-Area-Historical-Society/SAHS-archive-app/actions/workflows/deploy.yml/badge.svg)](https://github.com/Senoia-Area-Historical-Society/SAHS-archive-app/actions/workflows/deploy.yml)
+[![CI](https://github.com/Senoia-Area-Historical-Society/SAHS-archive-app/actions/workflows/ci.yml/badge.svg)](https://github.com/Senoia-Area-Historical-Society/SAHS-archive-app/actions/workflows/ci.yml)
 
 An open-source digital archive for museums and historical societies. Staff
 catalogue photographs, documents, artifacts, books and oral histories; the public
@@ -61,5 +61,5 @@ This software is released under the MIT License. See [LICENSE](LICENSE) for the
 full text.
 
 The license covers the software only. Photographs, logos and other collection
-content belonging to the Senoia Area Historical Society, including everything in
-`deploy/`, are not covered and may not be reused without permission.
+content belonging to the Senoia Area Historical Society are not part of this
+repository and are not covered and may not be reused without permission.

@@ -3,7 +3,7 @@
 This guide shows how to run a **blank copy of the Online Archive on your own laptop**,
 as if a different museum were setting it up for the first time. It's for demos and
 rehearsals. A deployment may keep its own notes for its demo laptop and people
-(SAHS's are in `deploy/DEMO-NOTES.md`).
+in its own deploy repo.
 
 **It's completely separate from the real archive.** Everything runs on your laptop
 and starts empty each time. Nothing you do in the demo can change

@@ -8,7 +8,7 @@ import { buildOrganizationJsonLd } from '../lib/structuredData';
 
 /**
  * A new museum sees these before it has set anything. SAHS's own wording lives in
- * its site_settings/appearance document and in deploy/sahs-head.html.
+ * its site_settings/appearance document and in its deploy repo's head file.
  */
 describe('what a newly set-up museum sees', () => {
     it.each([
@@ -48,9 +48,8 @@ describe('what a newly set-up museum sees', () => {
 /**
  * The code itself, not just its defaults. One museum's name, domain or people in
  * a comment, a label or an example is how a deployment's identity leaks back in.
- * Tests may use SAHS as fixture data; a deployment's own config (deploy/,
- * functions/.env.<project id>, .firebaserc, the deploy workflows) is not code and
- * is not scanned.
+ * Tests may use SAHS as fixture data; a deployment's own config
+ * (functions/.env.<project id>, .firebaserc) is not code and is not scanned.
  */
 const sources = {
     ...import.meta.glob(['../**/*.{ts,tsx,css}', '!../test/**'], { query: '?raw', import: 'default', eager: true }),

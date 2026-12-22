@@ -9,19 +9,19 @@ import { supportEmailsOf, resolveRole, changedSupportEmails } from '../../functi
  * from the list would go on uploading to the bucket.
  */
 
-const SUPPORT = ['catnolan@senoiahistory.com', 'jeremywarren@senoiahistory.com'];
+const SUPPORT = ['support-b@archive-devs.example', 'support-a@archive-devs.example'];
 
 describe('resolveRole', () => {
     it('makes a support admin an admin with no role document', () => {
-        expect(resolveRole('jeremywarren@senoiahistory.com', SUPPORT, undefined)).toBe('admin');
+        expect(resolveRole('support-a@archive-devs.example', SUPPORT, undefined)).toBe('admin');
     });
 
     it('keeps a support admin an admin even if their role document says curator', () => {
-        expect(resolveRole('catnolan@senoiahistory.com', SUPPORT, 'curator')).toBe('admin');
+        expect(resolveRole('support-b@archive-devs.example', SUPPORT, 'curator')).toBe('admin');
     });
 
     it('matches the support list case-insensitively', () => {
-        expect(resolveRole('Jeremywarren@Senoiahistory.com', SUPPORT, undefined)).toBe('admin');
+        expect(resolveRole('Support-A@Archive-Devs.example', SUPPORT, undefined)).toBe('admin');
     });
 
     it('falls back to the granted role for everyone else', () => {
@@ -35,8 +35,8 @@ describe('resolveRole', () => {
     });
 
     it('drops a removed support admin to whatever they were granted', () => {
-        expect(resolveRole('jeremywarren@senoiahistory.com', [], undefined)).toBeNull();
-        expect(resolveRole('catnolan@senoiahistory.com', [], 'curator')).toBe('curator');
+        expect(resolveRole('support-a@archive-devs.example', [], undefined)).toBeNull();
+        expect(resolveRole('support-b@archive-devs.example', [], 'curator')).toBe('curator');
     });
 });
 

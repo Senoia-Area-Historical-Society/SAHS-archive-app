@@ -6,7 +6,7 @@ import { buildOrganizationJsonLd } from '../lib/structuredData';
 /**
  * public/ ships in every install's build, so it holds only what any archive
  * needs. A museum's icons, photos and logos come from its own SITE_PUBLIC_DIR
- * (vite.config.ts); SAHS's are in deploy/sahs-public.
+ * (vite.config.ts), kept in that museum's own deploy repo.
  */
 const PUBLIC_ALLOWLIST = ['robots.txt'];
 
